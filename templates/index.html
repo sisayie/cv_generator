@@ -6,7 +6,17 @@
 <body>
     <h1>Generate Your CV</h1>
 
-    <form action="/generate" method="post">
+    <form id="cvForm" method="post">
+
+        <h2>Choose Template</h2>
+        <select name="template">
+            <option value="template1">Template 1</option>
+            <option value="template2">Template 2</option>
+            <option value="template_faang">FAANG Style</option>
+            <option value="template_modern_split">Modern Split</option>
+            <option value="template_modern_split2">Modern Split 2</option>
+            <option value="template_designer_pro">Designer Pro (Pixel Style)</option>
+        </select>
 
         <h2>Education</h2>
         {% for i, row in data.education.iterrows() %}
@@ -33,7 +43,10 @@
         {% endfor %}
 
         <br><br>
-        <button type="submit">Generate CV</button>
+
+        <button formaction="/preview" formtarget="_blank">Preview</button>
+        <button formaction="/generate">Download PDF</button>
+
     </form>
 </body>
 </html>

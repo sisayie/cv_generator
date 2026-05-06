@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11pt;
+            line-height: 1.4;
+            color: #111;
+            margin: 40px;
+        }
+
+        h1 {
+            font-size: 20pt;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            font-size: 13pt;
+            margin-top: 20px;
+            margin-bottom: 5px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .contact {
+            font-size: 10pt;
+            margin-bottom: 10px;
+        }
+
+        .section {
+            margin-bottom: 10px;
+        }
+
+        .item {
+            margin-bottom: 8px;
+        }
+
+        .title {
+            font-weight: bold;
+        }
+
+        .meta {
+            float: right;
+            font-size: 10pt;
+            color: #555;
+        }
+
+        ul {
+            margin: 3px 0 8px 18px;
+            padding: 0;
+        }
+
+        li {
+            margin-bottom: 3px;
+        }
+
+        .skills span {
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <h1>{{ cv.personal.name }}</h1>
+    <div class="contact">
+        {{ cv.personal.email }} | {{ cv.personal.phone }}
+    </div>
+
+    <!-- SUMMARY -->
+    {% if cv.personal.summary %}
+    <div class="section">
+        <p>{{ cv.personal.summary }}</p>
+    </div>
+    {% endif %}
+
+    <!-- EXPERIENCE -->
+    <h2>Experience</h2>
+    {% for e in cv.experience %}
+    <div class="item">
+        <div>
+            <span class="title">{{ e.title }}</span> — {{ e.company }}
+            <span class="meta">{{ e.start_year }} - {{ e.end_year }}</span>
+        </div>
+
+        {% if e.description %}
+        <ul>
+            {% for line in e.description.split('.') %}
+                {% if line.strip() %}
+                <li>{{ line.strip() }}</li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <!-- EDUCATION -->
+    <h2>Education</h2>
+    {% for e in cv.education %}
+    <div class="item">
+        <div>
+            <span class="title">{{ e.degree }}</span> — {{ e.institution }}
+            <span class="meta">{{ e.start_year }} - {{ e.end_year }}</span>
+        </div>
+        {% if e.description %}
+        <div>{{ e.description }}</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <!-- PROJECTS -->
+    <h2>Projects</h2>
+    {% for p in cv.projects %}
+    <div class="item">
+        <span class="title">{{ p.name }}</span>
+        {% if p.link %}
+        — {{ p.link }}
+        {% endif %}
+
+        {% if p.description %}
+        <ul>
+            {% for line in p.description.split('.') %}
+                {% if line.strip() %}
+                <li>{{ line.strip() }}</li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <!-- SKILLS -->
+    <h2>Skills</h2>
+    <div class="skills">
+        {% for s in cv.skills %}
+            <span><strong>{{ s.skill }}</strong> ({{ s.level }})</span>
+        {% endfor %}
+    </div>
+
+</body>
+</html>

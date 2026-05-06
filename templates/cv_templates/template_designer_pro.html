@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+
+<style>
+@font-face {
+    font-family: 'Montserrat';
+    src: url('/static/fonts/Montserrat-Regular.ttf');
+}
+@font-face {
+    font-family: 'MontserratBold';
+    src: url('/static/fonts/Montserrat-Bold.ttf');
+}
+@font-face {
+    font-family: 'OpenSans';
+    src: url('/static/fonts/OpenSans-Regular.ttf');
+}
+
+body {
+    margin: 0;
+    font-family: 'OpenSans';
+    color: #2b2b2b;
+}
+
+/* LAYOUT */
+.wrapper {
+    display: flex;
+    width: 100%;
+}
+
+.left {
+    width: 65%;
+    padding: 50px 40px;
+}
+
+.right {
+    width: 35%;
+    background: #f3f5f7;
+    padding: 40px 30px;
+}
+
+/* HEADER */
+.name {
+    font-family: 'MontserratBold';
+    font-size: 28px;
+    letter-spacing: 2px;
+}
+
+.role {
+    color: #4a90e2;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.contact {
+    font-size: 11px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+/* SECTIONS */
+.section-title {
+    font-family: 'MontserratBold';
+    font-size: 12px;
+    letter-spacing: 1px;
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 4px;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+/* EXPERIENCE */
+.job {
+    margin-bottom: 14px;
+}
+
+.job-title {
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.job-meta {
+    font-size: 10px;
+    color: #777;
+    margin-bottom: 4px;
+}
+
+ul {
+    margin: 0;
+    padding-left: 16px;
+}
+
+li {
+    font-size: 11px;
+    margin-bottom: 3px;
+}
+
+/* PHOTO */
+.photo {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.photo img {
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+/* BADGES */
+.card {
+    background: white;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-left: 3px solid #4a90e2;
+    font-size: 11px;
+}
+
+/* SKILLS */
+.skill {
+    margin-bottom: 6px;
+    font-size: 11px;
+}
+
+.dots {
+    float: right;
+}
+
+.dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-left: 2px;
+    background: #4a90e2;
+}
+
+.dot.empty {
+    background: #ccc;
+}
+
+/* LANGUAGES */
+.lang {
+    margin-bottom: 8px;
+    font-size: 11px;
+}
+
+/* ICON */
+.icon {
+    width: 12px;
+    height: 12px;
+    vertical-align: middle;
+    margin-right: 5px;
+    fill: #4a90e2;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<!-- LEFT -->
+<div class="left">
+
+    <div class="name">{{ cv.personal.name }}</div>
+    <div class="role">Professional</div>
+
+    <div class="contact">
+        <!-- Email Icon -->
+        <svg class="icon" viewBox="0 0 24 24">
+            <path d="M2 4h20v16H2zM22 4l-10 7L2 4"/>
+        </svg>
+        {{ cv.personal.email }}<br>
+
+        <!-- Phone Icon -->
+        <svg class="icon" viewBox="0 0 24 24">
+            <path d="M6 2l4 2-2 4 3 3 4-2 2 4-3 3c-2 2-6-1-9-4s-6-7-4-9l3-3z"/>
+        </svg>
+        {{ cv.personal.phone }}
+    </div>
+
+    <div class="section-title">SUMMARY</div>
+    <p style="font-size:11px;">{{ cv.personal.summary }}</p>
+
+    <div class="section-title">EXPERIENCE</div>
+    {% for e in cv.experience %}
+    <div class="job">
+        <div class="job-title">{{ e.title }} — {{ e.company }}</div>
+        <div class="job-meta">{{ e.start_year }} - {{ e.end_year }}</div>
+        <ul>
+            {% for line in e.description.split('.') if line.strip() %}
+            <li>{{ line.strip() }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+
+    <div class="section-title">EDUCATION</div>
+    {% for e in cv.education %}
+    <div class="job">
+        <div class="job-title">{{ e.degree }}</div>
+        <div>{{ e.institution }}</div>
+        <div class="job-meta">{{ e.start_year }} - {{ e.end_year }}</div>
+    </div>
+    {% endfor %}
+
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+
+    <div class="photo">
+        {% if cv.personal.photo %}
+        <img src="{{ cv.personal.photo }}">
+        {% endif %}
+    </div>
+
+    <div class="section-title">STRENGTHS</div>
+    {% for s in cv.skills %}
+    <div class="skill">
+        {{ s.skill }}
+        <span class="dots">
+            {% for i in range(5) %}
+                {% if i < s.rating %}
+                    <span class="dot"></span>
+                {% else %}
+                    <span class="dot empty"></span>
+                {% endif %}
+            {% endfor %}
+        </span>
+    </div>
+    {% endfor %}
+
+    <div class="section-title">PROJECTS</div>
+    {% for p in cv.projects %}
+    <div class="card">
+        <strong>{{ p.name }}</strong><br>
+        {{ p.description }}
+    </div>
+    {% endfor %}
+
+    <div class="section-title">LANGUAGES</div>
+    {% for l in cv.languages %}
+    <div class="lang">
+        {{ l.language }}
+        <span class="dots">
+            {% for i in range(5) %}
+                {% if i < l.rating %}
+                    <span class="dot"></span>
+                {% else %}
+                    <span class="dot empty"></span>
+                {% endif %}
+            {% endfor %}
+        </span>
+    </div>
+    {% endfor %}
+
+</div>
+
+</div>
+
+</body>
+</html>

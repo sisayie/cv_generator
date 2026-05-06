@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        margin: 0;
+        color: #333;
+    }
+
+    .container {
+        display: flex;
+        width: 100%;
+    }
+
+    .left {
+        width: 65%;
+        padding: 40px;
+        background: #ffffff;
+    }
+
+    .right {
+        width: 35%;
+        background: #f4f6f8;
+        padding: 30px;
+    }
+
+    h1 {
+        font-size: 26px;
+        margin-bottom: 5px;
+        letter-spacing: 1px;
+    }
+
+    .title {
+        color: #2a6f97;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .contact {
+        font-size: 11px;
+        margin-bottom: 20px;
+    }
+
+    h2 {
+        font-size: 13px;
+        margin-top: 20px;
+        border-bottom: 2px solid #ccc;
+        padding-bottom: 5px;
+        text-transform: uppercase;
+    }
+
+    .section {
+        margin-bottom: 15px;
+    }
+
+    .job {
+        margin-bottom: 10px;
+    }
+
+    .job-title {
+        font-weight: bold;
+    }
+
+    .meta {
+        font-size: 11px;
+        color: #777;
+    }
+
+    ul {
+        margin: 5px 0 10px 15px;
+        padding: 0;
+    }
+
+    li {
+        margin-bottom: 4px;
+    }
+
+    .photo {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .photo img {
+        width: 120px;
+        height: 120px;
+        border-radius: 6px;
+        object-fit: cover;
+    }
+
+    .badge {
+        background: #e1ecf4;
+        padding: 6px;
+        margin-bottom: 8px;
+        border-left: 4px solid #2a6f97;
+        font-size: 11px;
+    }
+
+    .skills span {
+        display: inline-block;
+        margin-right: 5px;
+        margin-bottom: 5px;
+        background: #ddd;
+        padding: 4px 6px;
+        font-size: 10px;
+        border-radius: 3px;
+    }
+
+    .lang {
+        margin-bottom: 6px;
+    }
+
+    .dots {
+        float: right;
+    }
+
+    .dot {
+        height: 8px;
+        width: 8px;
+        background: #2a6f97;
+        border-radius: 50%;
+        display: inline-block;
+        margin-left: 2px;
+    }
+
+    .dot.empty {
+        background: #ccc;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+    {% if cv %}
+    <!-- LEFT COLUMN -->
+    <div class="left">
+
+        <h1>{{ cv.personal.name }}</h1>
+        <div class="title">Professional</div>
+        <div class="contact">
+            {{ cv.personal.email }}<br>
+            {{ cv.personal.phone }}
+        </div>
+
+        <!-- SUMMARY -->
+        <h2>Summary</h2>
+        <div class="section">
+            {{ cv.personal.summary }}
+        </div>
+
+        <!-- EXPERIENCE -->
+        <h2>Experience</h2>
+        {% for e in cv.experience %}
+        <div class="job">
+            <div class="job-title">{{ e.title }} — {{ e.company }}</div>
+            <div class="meta">{{ e.start_year }} - {{ e.end_year }}</div>
+
+            {% if e.description %}
+            <ul>
+                {% for line in e.description.split('.') %}
+                    {% if line.strip() %}
+                    <li>{{ line.strip() }}</li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <!-- EDUCATION -->
+        <h2>Education</h2>
+        {% for e in cv.education %}
+        <div class="job">
+            <div class="job-title">{{ e.degree }}</div>
+            <div>{{ e.institution }}</div>
+            <div class="meta">{{ e.start_year }} - {{ e.end_year }}</div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right">
+
+        <!-- PHOTO -->
+        <div class="photo">
+            {% if cv.personal.photo %}
+            <img src="{{ cv.personal.photo }}">
+            {% endif %}
+        </div>
+
+        <!-- STRENGTHS -->
+        <!--h2>Strengths</h2>
+        <div class="section">
+            {% for s in cv.skills[:3] %}
+            <div class="badge">
+                <strong>{{ s.skill }}</strong><br>
+                {{ s.level }}
+            </div>
+            {% endfor %}
+        </div-->
+
+        <!-- PROJECTS -->
+        <h2>Projects</h2>
+        <div class="section">
+            {% for p in cv.projects %}
+            <div class="badge">
+                <strong>{{ p.name }}</strong><br>
+                {{ p.description }}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- VALUES -->
+        <!--h2>Values</h2>
+        <div class="skills">
+            {% for s in cv.skills %}
+                <span>{{ s.skill }}</span>
+            {% endfor %}
+        </div-->
+
+        <!-- LANGUAGES -->
+        <!--h2>Languages</h2>
+        <div class="section">
+            <div class="lang">English 
+                <span class="dots">
+                    <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                </span>
+            </div>
+            <div class="lang">German 
+                <span class="dots">
+                    <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot empty"></span><span class="dot empty"></span>
+                </span>
+            </div>
+        </div-->
+        <h2>Skills</h2>
+        <div class="section">
+            {% for s in cv.skills %}
+            <div class="lang">
+                {{ s.skill }}
+                <span class="dots">
+                    {% for i in range(5) %}
+                        {% if i < s.rating %}
+                            <span class="dot"></span>
+                        {% else %}
+                            <span class="dot empty"></span>
+                        {% endif %}
+                    {% endfor %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <h2>Languages</h2>
+        <div class="section">
+            {% for lang in cv.languages %}
+            <div class="lang">
+                {{ lang.language }}
+                <span class="dots">
+                    {% for i in range(5) %}
+                        {% if i < lang.rating %}
+                            <span class="dot"></span>
+                        {% else %}
+                            <span class="dot empty"></span>
+                        {% endif %}
+                    {% endfor %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+{% endif %}
+</div>
+
+</body>
+</html>

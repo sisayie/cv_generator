@@ -1,22 +1,55 @@
-from flask import Flask, render_template, request, send_file
+from flask import Flask, render_template, request, send_file, url_for
 import pandas as pd
+from weasyprint import HTML
 import os
 
 app = Flask(__name__)
 
-#EXCEL_FILE = "cv_data.xlsx"
 EXCEL_FILE = "cv_data.xls"
-OUTPUT_FILE = "generated_cv.txt"
+OUTPUT_DIR = "generated"
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+# to map skill levels. It is an input to df["rating"] = df["level"].map(LEVEL_MAP)
+LEVEL_MAP = {
+    "Beginner": 1,
+    "Intermediate": 3,
+    "Advanced": 4,
+    "Expert": 5
+}
 
 def load_data():
-    data = {
-        "personal": pd.read_excel(EXCEL_FILE, sheet_name="personal"),
-        "education": pd.read_excel(EXCEL_FILE, sheet_name="education"),
-        "experience": pd.read_excel(EXCEL_FILE, sheet_name="experience"),
-        "skills": pd.read_excel(EXCEL_FILE, sheet_name="skills"),
-        "projects": pd.read_excel(EXCEL_FILE, sheet_name="projects"),
+    return {
+        "personal": pd.read_excel(EXCEL_FILE, sheet_name="Personal"),
+        "education": pd.read_excel(EXCEL_FILE, sheet_name="Education"),
+        "experience": pd.read_excel(EXCEL_FILE, sheet_name="Experience"),
+        "skills": pd.read_excel(EXCEL_FILE, sheet_name="Skills"),
+        "projects": pd.read_excel(EXCEL_FILE, sheet_name="Projects"),
+        "languages": pd.read_excel(EXCEL_FILE, sheet_name="Languages"),
+
     }
-    return data
+
+
+def collect_selected_data(form, data):
+    personal = data["personal"].iloc[0].to_dict()
+    # if personal.get("photo"):
+    #     personal["photo"] = os.path.abspath(
+    #         os.path.join("static", personal["photo"])
+    #     )
+    if personal.get("photo"):
+        filename = personal["photo"]
+        personal["photo_web"] = url_for('static', filename=filename)  # for preview
+        personal["photo_pdf"] = os.path.abspath(os.path.join("static", filename))  # for PDF
+
+    projects = [data["projects"].iloc[int(i)].to_dict() for i in form.getlist("projects")]
+
+    return {
+        "personal": personal, #data["personal"].iloc[0],
+        "education": [data["education"].iloc[int(i)] for i in form.getlist("education")],
+        "experience": [data["experience"].iloc[int(i)] for i in form.getlist("experience")],
+        "skills": [data["skills"].iloc[int(i)] for i in form.getlist("skills")],
+        "projects": projects, #[data["projects"].iloc[int(i)] for i in form.getlist("projects")],
+        "languages": data["languages"].to_dict(orient="records"),  # all languages
+    }
 
 
 @app.route("/")
@@ -24,44 +57,47 @@ def index():
     data = load_data()
     return render_template("index.html", data=data)
 
+# Test payload
+# @app.route("/test")
+# def test():
+#     data = load_data()
+#     selected = collect_selected_data(request.form, data)
+#     return {"cv_keys": list(selected.keys())}
+
+@app.route("/preview", methods=["POST"])
+def preview():
+    data = load_data()
+    selected = collect_selected_data(request.form, data)
+    template_name = request.form.get("template")
+
+    return render_template(
+        f"cv_templates/{template_name}.html",
+        cv=selected,
+        mode="preview",
+        preview=True
+    )
+
 
 @app.route("/generate", methods=["POST"])
 def generate():
     data = load_data()
+    selected = collect_selected_data(request.form, data)
+    template_name = request.form.get("template")
 
-    selected_education = request.form.getlist("education")
-    selected_experience = request.form.getlist("experience")
-    selected_skills = request.form.getlist("skills")
-    selected_projects = request.form.getlist("projects")
+    html_out = render_template(
+        f"cv_templates/{template_name}.html",
+        cv=selected,
+        mode="pdf",
+        preview=False
+    )
 
-    personal = data["personal"].iloc[0]
-
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-        f.write(f"{personal['name']}\n")
-        f.write(f"{personal['email']} | {personal['phone']}\n\n")
-        f.write(f"{personal['summary']}\n\n")
-
-        f.write("EDUCATION\n")
-        for i in selected_education:
-            row = data["education"].iloc[int(i)]
-            f.write(f"{row['degree']} - {row['institution']} ({row['start_year']}-{row['end_year']})\n")
-
-        f.write("\nEXPERIENCE\n")
-        for i in selected_experience:
-            row = data["experience"].iloc[int(i)]
-            f.write(f"{row['title']} - {row['company']} ({row['start_year']}-{row['end_year']})\n")
-
-        f.write("\nSKILLS\n")
-        for i in selected_skills:
-            row = data["skills"].iloc[int(i)]
-            f.write(f"{row['skill']} ({row['level']})\n")
-
-        f.write("\nPROJECTS\n")
-        for i in selected_projects:
-            row = data["projects"].iloc[int(i)]
-            f.write(f"{row['name']} - {row['link']}\n")
-
-    return send_file(OUTPUT_FILE, as_attachment=True)
+    output_path = os.path.join(OUTPUT_DIR, "cv.pdf")
+    #HTML(string=html_out).write_pdf(output_path)
+    HTML(
+        string=html_out, 
+        base_url=os.path.abspath(".")
+        ).write_pdf(output_path)
+    return send_file(output_path, as_attachment=True)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Georgia; }
+        h1 { border-bottom: 2px solid black; }
+    </style>
+</head>
+<body>
+
+<h1>{{ cv.personal.name }}</h1>
+
+<h3>Contact</h3>
+<p>{{ cv.personal.email }}</p>
+<p>{{ cv.personal.phone }}</p>
+
+<h3>Experience</h3>
+{% for e in cv.experience %}
+<div>
+    <strong>{{ e.title }}</strong> - {{ e.company }}<br>
+    <small>{{ e.start_year }} - {{ e.end_year }}</small>
+</div>
+{% endfor %}
+
+<h3>Projects</h3>
+{% for p in cv.projects %}
+<p>{{ p.name }} - {{ p.link }}</p>
+{% endfor %}
+
+</body>
+</html>
