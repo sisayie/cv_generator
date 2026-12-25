@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Curriculum vitae – {{ cv.personal.name }}</title>
+<style>
+@page { size: A4; margin: 14mm 14mm 16mm;
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt Arial, sans-serif; color: #555 } }
+body { font: 10pt/1.45 Arial, "Liberation Sans", sans-serif; color: #222; margin: 0; background: #fff }
+@media screen { body { padding: 32px } }
+header { border-bottom: 3px solid #004494; padding-bottom: 10px; overflow: hidden }
+header img { float: right; width: 30mm; height: 36mm; object-fit: cover; margin-left: 12px }
+h1 { color: #004494; font-size: 20pt; margin: 0 0 6px }
+header p { margin: 1px 0 }
+h2 { color: #004494; font-size: 11.5pt; text-transform: uppercase; border-bottom: 1px solid #004494;
+  margin: 16px 0 8px; padding-bottom: 2px; break-after: avoid }
+.entry { margin-bottom: 10px }
+.head { break-inside: avoid; break-after: avoid }
+h3 { font-size: 10.5pt; margin: 0 }
+.date { color: #555; font-size: 9pt; text-transform: uppercase }
+ul { margin: 3px 0; padding-left: 16px }
+p { margin: 4px 0 }
+.label { font-weight: bold }
+a { color: #004494; overflow-wrap: anywhere }
+</style>
+</head>
+<body>
+{% set p = cv.personal %}
+<header>
+  {% if p.photo %}<img src="{{ p.photo }}" alt="Photo">{% endif %}
+  <h1>{{ p.name }}</h1>
+  {% for key, label in [("date_of_birth", "Date of birth"), ("nationality", "Nationality"), ("phone", "Phone"),
+                        ("email", "Email"), ("website", "Website"), ("address", "Address")] %}
+    {% if p[key] %}<p><span class="label">{{ label }}:</span> {{ p[key] }}</p>{% endif %}
+  {% endfor %}
+</header>
+
+{% if p.summary %}<h2>About me</h2><p>{{ p.summary }}</p>{% endif %}
+
+{% macro timeline(title, rows, role, place) %}
+  {% if rows %}<h2>{{ title }}</h2>
+  {% for e in rows %}<div class="entry">
+    <div class="head">
+      <div class="date">{{ e.start_year }}{% if e.start_year and e.end_year %} – {% endif %}{{ e.end_year }}</div>
+      <h3>{{ e[role] }}</h3><div>{{ e[place] }}</div>
+    </div>
+    {% if e.description %}<ul>{% for line in e.description.splitlines() if line.strip() %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+  </div>{% endfor %}{% endif %}
+{% endmacro %}
+{{ timeline("Work experience", cv.experience, "title", "company") }}
+{{ timeline("Education and training", cv.education, "degree", "institution") }}
+
+{% if cv.languages %}<h2>Language skills</h2>
+  {% set native = [] %}{% set other = [] %}
+  {% for l in cv.languages %}
+    {% if (l.level or "")|lower in ["native", "mother tongue"] %}{% set _ = native.append(l.language) %}
+    {% else %}{% set _ = other.append(l) %}{% endif %}
+  {% endfor %}
+  {% if native %}<p><span class="label">Mother tongue(s):</span> {{ native|join(", ") }}</p>{% endif %}
+  {% if other %}<p class="label">Other language(s):</p>
+  <ul>{% for l in other %}<li>{{ l.language }}{% if l.level %}: {{ l.level }}{% elif l.rating %}: {{ l.rating }}/5{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% endif %}
+
+{% if cv.skills %}<h2>Skills</h2>
+  <ul>{% for s in cv.skills %}<li>{{ s.skill }}{% if s.level %} ({{ s.level }}){% endif %}</li>{% endfor %}</ul>
+{% endif %}
+
+{% if cv.projects %}<h2>Projects</h2>
+  {% for pr in cv.projects %}<div class="entry">
+    <h3>{{ pr.name }}</h3>
+    {% if pr.description %}<p>{{ pr.description }}</p>{% endif %}
+    {% if pr.link %}<a href="{{ pr.link if pr.link.startswith(('http://', 'https://')) else '#' }}">{{ pr.link }}</a>{% endif %}
+  </div>{% endfor %}
+{% endif %}
+</body>
+</html>
