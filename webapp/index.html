@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>CV generator</title>
+<style>
+:root{color-scheme:light dark;--bg:#e8ecef;--panel:#fff;--ink:#17242e;--accent:#1d5c8f;--line:#b9c4cc}
+@media(prefers-color-scheme:dark){:root{--bg:#121a21;--panel:#1b262f;--ink:#e4ebf0;--accent:#7cbbeb;--line:#3b4c59}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(280px,380px) 1fr;min-height:100vh}
+section{background:var(--panel);padding:20px;border-right:1px solid var(--line)}
+h1{font-size:22px;margin:0 0 12px}fieldset{border:0;border-top:1px solid var(--line);margin:12px 0;padding:8px 0}
+legend{font-weight:700;padding-right:8px}label{display:block;margin:4px 0}
+input[type=text],select{width:100%;padding:6px}
+button{padding:8px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--panel);cursor:pointer}
+button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+iframe{width:calc(100% - 40px);height:calc(100vh - 40px);margin:20px;border:0;background:#fff}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+</style></head><body><main>
+<section><h1>CV generator</h1><p><a href="/billing">Subscription</a> · <a href="/logout">Sign out</a></p>
+<label>Excel workbook <input id="book" type="file" accept=".xls,.xlsx"></label>
+<label>Photo (optional) <input id="photo" type="file" accept="image/png,image/jpeg"></label>
+<label>Template <select id="template"></select></label>
+<label>Purpose <input id="purpose" type="text" placeholder="e.g. research, teaching"></label>
+<button id="match" type="button">Tick entries tagged for this purpose</button>
+<div id="entries"></div>
+<button id="pdf" data-kind="pdf" disabled>Download PDF</button>
+<button id="docx" data-kind="docx" disabled>Download Word</button>
+<button id="tex" data-kind="tex" disabled>Download LaTeX</button>
+<p>Word and LaTeX files use a plain one-column layout without the photo.</p>
+<p id="status" role="status">Choose a workbook to start.</p></section>
+<iframe id="preview" title="CV preview" sandbox></iframe></main>
+<script>
+const $=id=>document.getElementById(id), say=t=>$('status').textContent=t;
+const names={education:['degree','institution'],experience:['title','company'],skills:['skill'],projects:['name'],languages:['language']};
+let timer, latest=0;
+function form(extra){const f=new FormData();f.append('workbook',$('book').files[0]);
+  if($('photo').files[0])f.append('photo',$('photo').files[0]);
+  if(extra){const include={};for(const s in names)include[s]=[...document.querySelectorAll(`input[data-s="${s}"]:checked`)].map(c=>c.value);
+    f.append('profile',JSON.stringify({template:$('template').value,purpose:$('purpose').value,include}))}return f}
+async function post(url,body){const r=await fetch(url,{method:'POST',body});
+  if(!r.ok){let m='Request failed ('+r.status+').';try{m=(await r.json()).error}catch{}throw new Error(m)}return r}
+function preview(){clearTimeout(timer);timer=setTimeout(async()=>{const n=++latest;try{
+  const h=await(await post('/api/render/html',form(true))).text();if(n===latest){$('preview').srcdoc=h;say('Preview updated.')}}catch(e){say(e.message)}},300)}
+$('book').onchange=async()=>{$('entries').replaceChildren();$('preview').srcdoc='';enable(false);say('Reading workbook…');
+  try{const j=await(await post('/api/workbook',form())).json();
+  $('template').replaceChildren(...j.templates.map(t=>new Option(t.replace(/_/g,' '),t,false,t==='template_faang')));
+  for(const s in names){if(!j.data[s].length)continue;const set=document.createElement('fieldset'),lg=document.createElement('legend');
+    lg.textContent=s[0].toUpperCase()+s.slice(1);set.append(lg);
+    for(const row of j.data[s]){const l=document.createElement('label'),c=document.createElement('input');
+      c.type='checkbox';c.checked=true;c.value=row.id;c.dataset.s=s;c.dataset.tags=(row.tags||'').toLowerCase();
+      l.append(c,' '+names[s].map(k=>row[k]).filter(Boolean).join(', '));set.append(l)}
+    $('entries').append(set)}
+  enable(true);preview()}catch(e){say(e.message)}};
+$('entries').onchange=$('template').onchange=$('photo').onchange=()=>{if(!$('pdf').disabled)preview()};
+$('match').onclick=()=>{const words=$('purpose').value.toLowerCase().split(/[\s,]+/).filter(Boolean);
+  const tagged=[...document.querySelectorAll('input[data-tags]')].filter(c=>c.dataset.tags);
+  if(!words.length||!tagged.length)return say('Type a purpose, and add a tags column to the workbook.');
+  tagged.forEach(c=>c.checked=words.some(w=>c.dataset.tags.split(/[\s,;]+/).includes(w)));preview()};
+const downloads=[...document.querySelectorAll('button[data-kind]')];
+const enable=on=>downloads.forEach(x=>x.disabled=!on);
+downloads.forEach(x=>x.onclick=async()=>{const k=x.dataset.kind;say('Making file…');try{
+  const b=await(await post('/api/render/'+k,form(true))).blob(),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='cv.'+k;a.click();say('Downloaded cv.'+k+'.')}catch(e){say(e.message)}});
+</script></body></html>

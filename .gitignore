@@ -217,5 +217,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+.terraform/
+*.tfstate*
+*.tfvars
+_temp
 docs
 generated

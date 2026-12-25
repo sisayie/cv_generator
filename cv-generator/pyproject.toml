@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cvcore"
+version = "1.0.0"
+requires-python = ">=3.10"
+dependencies = ["pandas", "openpyxl", "xlrd>=2.0.1", "jinja2", "weasyprint", "python-docx"]
+
+[project.scripts]
+cvgen = "cvcore.cli:main"
+
+[tool.setuptools]
+packages = ["cvcore", "cvcore.templates"]
+package-dir = {"cvcore" = "scripts/cvcore", "cvcore.templates" = "templates"}
+
+[tool.setuptools.package-data]
+"cvcore.templates" = ["*.html"]

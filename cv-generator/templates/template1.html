@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial; }
+        h1 { color: darkblue; }
+    </style>
+</head>
+<body>
+
+<h1>{{ cv.personal.name }}</h1>
+<p>{{ cv.personal.email }} | {{ cv.personal.phone }}</p>
+
+<h2>Summary</h2>
+<p>{{ cv.personal.summary }}</p>
+
+{% if cv.education %}<h2>Education</h2>{% endif %}
+{% for e in cv.education %}
+<p>{{ e.degree }} - {{ e.institution }} ({{ e.start_year }}-{{ e.end_year }})</p>
+{% endfor %}
+
+{% if cv.experience %}<h2>Experience</h2>{% endif %}
+{% for e in cv.experience %}
+<p>{{ e.title }} - {{ e.company }}</p>
+{% endfor %}
+
+{% if cv.skills %}<h2>Skills</h2>{% endif %}
+<ul>
+{% for s in cv.skills %}
+<li>{{ s.skill }} {% if s.level %}({{ s.level }}){% endif %}</li>
+{% endfor %}
+</ul>
+
+</body>
+</html>
